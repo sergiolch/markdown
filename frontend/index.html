@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anything to Markdown</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Local converter</p>
+          <h1>Anything to Markdown</h1>
+        </div>
+        <div class="status-chip" aria-label="Runs locally">127.0.0.1</div>
+      </header>
+
+      <div class="workspace">
+        <section class="input-panel" aria-labelledby="html-title">
+          <div class="section-heading">
+            <span class="section-number">01</span>
+            <h2 id="html-title">Pasted HTML</h2>
+          </div>
+          <label class="field-label" for="htmlInput">HTML text</label>
+          <textarea
+            id="htmlInput"
+            name="html"
+            spellcheck="false"
+            placeholder="<h1>Hello</h1>"
+          ></textarea>
+          <button id="convertHtmlButton" class="button button-primary" type="button">
+            Convert HTML
+          </button>
+        </section>
+
+        <section class="input-panel" aria-labelledby="file-title">
+          <div class="section-heading">
+            <span class="section-number">02</span>
+            <h2 id="file-title">Uploaded File</h2>
+          </div>
+          <label class="field-label" for="fileInput">PDF, Word, PowerPoint, Excel, or HTML</label>
+          <input
+            id="fileInput"
+            name="file"
+            type="file"
+            accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.html,.htm"
+          />
+          <button id="convertFileButton" class="button button-primary" type="button">
+            Convert File
+          </button>
+        </section>
+
+        <section class="output-panel" aria-labelledby="output-title">
+          <div class="output-toolbar">
+            <div class="section-heading">
+              <span class="section-number">03</span>
+              <h2 id="output-title">Markdown Result</h2>
+            </div>
+            <div class="output-actions">
+              <button id="copyButton" class="button button-secondary" type="button" disabled>
+                Copy
+              </button>
+              <button id="downloadButton" class="button button-secondary" type="button" disabled>
+                Download .md
+              </button>
+            </div>
+          </div>
+          <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
+          <pre id="markdownOutput" class="markdown-output" tabindex="0"></pre>
+        </section>
+      </div>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

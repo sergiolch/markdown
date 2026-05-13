@@ -1,14 +1,22 @@
 :root {
-  --page: #eeeeee;
-  --accent: #6fcf97;
-  --primary: #2fa084;
-  --primary-hover: #1f6f5f;
-  --ink: #18342f;
-  --muted: #5e746f;
-  --surface: color-mix(in srgb, #eeeeee 82%, white);
-  --surface-strong: color-mix(in srgb, #eeeeee 62%, white);
-  --border: color-mix(in srgb, #1f6f5f 20%, #eeeeee);
-  --danger: #9f2f2f;
+  --page: oklch(94.6% 0.006 166);
+  --accent: oklch(76.5% 0.126 155);
+  --accent-soft: oklch(90.8% 0.055 153);
+  --accent-quiet: oklch(94.8% 0.031 154);
+  --primary: oklch(46.8% 0.078 174);
+  --primary-hover: oklch(36.8% 0.059 174);
+  --primary-mid: oklch(61.8% 0.094 171);
+  --ink: oklch(25.8% 0.034 174);
+  --muted: oklch(43.5% 0.031 174);
+  --surface: oklch(96.2% 0.007 152);
+  --surface-strong: oklch(93.1% 0.016 152);
+  --field: oklch(97.1% 0.006 152);
+  --border: color-mix(in oklch, var(--primary) 26%, var(--page));
+  --border-strong: color-mix(in oklch, var(--primary) 48%, var(--page));
+  --danger: oklch(45.5% 0.15 28);
+  --warning: oklch(49% 0.1 75);
+  --warning-surface: oklch(93% 0.045 80);
+  --ok-surface: oklch(92.5% 0.052 153);
   --space-2xs: 4px;
   --space-xs: 8px;
   --space-sm: 12px;
@@ -26,11 +34,14 @@
 body {
   min-height: 100vh;
   margin: 0;
-  background: var(--page);
+  background:
+    linear-gradient(180deg, color-mix(in oklch, var(--accent-quiet) 44%, transparent), transparent 340px),
+    var(--page);
   color: var(--ink);
-  font-family: Avenir, "Gill Sans", "Trebuchet MS", sans-serif;
+  font-family: Aptos, "Avenir Next", "Segoe UI", sans-serif;
   font-size: 1rem;
   line-height: 1.5;
+  letter-spacing: 0;
 }
 
 button,
@@ -42,7 +53,7 @@ input {
 .app-shell {
   width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
-  padding: var(--space-2xl) 0;
+  padding: var(--space-xl) 0;
 }
 
 .app-header {
@@ -50,7 +61,7 @@ input {
   align-items: end;
   justify-content: space-between;
   gap: var(--space-lg);
-  padding-bottom: var(--space-xl);
+  padding-bottom: var(--space-lg);
 }
 
 .eyebrow {
@@ -69,10 +80,10 @@ p {
 
 h1 {
   max-width: 12ch;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 3rem;
-  line-height: 0.98;
-  font-weight: 700;
+  font-family: "DIN Alternate", "Aptos Display", Aptos, sans-serif;
+  font-size: 3.15rem;
+  line-height: 0.95;
+  font-weight: 800;
 }
 
 h2 {
@@ -85,49 +96,62 @@ h2 {
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: var(--space-xs) var(--space-md);
-  background: var(--surface-strong);
+  background: var(--accent-quiet);
   color: var(--primary-hover);
   font-size: 0.9rem;
   font-weight: 700;
 }
 
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.8fr) minmax(360px, 1.2fr);
-  grid-template-areas:
-    "html output"
-    "file output";
-  gap: var(--space-md);
-  align-items: stretch;
+.system-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  justify-content: end;
 }
 
-.input-panel,
+.status-chip-muted {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.status-chip-ok {
+  background: var(--ok-surface);
+  color: var(--primary-hover);
+}
+
+.status-chip-error {
+  border-color: color-mix(in oklch, var(--danger) 38%, var(--page));
+  background: color-mix(in oklch, var(--warning-surface) 72%, var(--surface));
+  color: var(--danger);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.72fr) minmax(460px, 1.28fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.source-panel,
 .output-panel {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
 }
 
-.input-panel {
+.source-panel {
   display: flex;
   flex-direction: column;
-  min-height: 300px;
   padding: var(--space-lg);
   gap: var(--space-md);
 }
 
-.input-panel:first-of-type {
-  grid-area: html;
-}
-
-.input-panel:nth-of-type(2) {
-  grid-area: file;
-}
-
 .output-panel {
-  grid-area: output;
   display: flex;
-  min-height: 616px;
+  max-height: calc(100vh - 96px);
+  min-height: 640px;
+  position: sticky;
+  top: var(--space-lg);
   flex-direction: column;
   padding: var(--space-lg);
   gap: var(--space-md);
@@ -145,10 +169,55 @@ h2 {
   height: 34px;
   place-items: center;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--primary-hover);
+  background: var(--primary);
+  color: var(--field);
   font-size: 0.82rem;
   font-weight: 900;
+}
+
+.source-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2xs);
+  background: var(--field);
+}
+
+.mode-button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 800;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.mode-button:hover,
+.mode-button.is-active {
+  background: var(--accent-soft);
+  color: var(--primary-hover);
+}
+
+.mode-button.is-active {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.source-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 448px;
+  gap: var(--space-md);
+}
+
+.source-view[hidden] {
+  display: none;
 }
 
 .field-label {
@@ -167,20 +236,21 @@ input[type="file"] {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: color-mix(in srgb, #eeeeee 74%, white);
+  background: var(--field);
   color: var(--ink);
 }
 
 textarea {
+  flex: 1;
   padding: var(--space-md);
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 textarea:focus,
 input[type="file"]:focus-visible,
 button:focus-visible,
 .markdown-output:focus {
-  outline: 3px solid color-mix(in srgb, var(--accent) 72%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 86%, transparent);
   outline-offset: 2px;
 }
 
@@ -188,13 +258,49 @@ input[type="file"] {
   padding: var(--space-sm);
 }
 
+.file-drop-zone {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: var(--space-xs);
+  background: var(--field);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.format-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.format-strip span {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: var(--space-2xs) var(--space-sm);
+  background: var(--accent-quiet);
+  color: var(--primary-hover);
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.file-drop-zone.is-dragging {
+  border-color: var(--primary);
+  background: var(--accent-soft);
+}
+
+.file-drop-zone input[type="file"] {
+  border: 0;
+  background: transparent;
+}
+
 input[type="file"]::file-selector-button {
   margin-right: var(--space-sm);
   border: 0;
   border-radius: 6px;
   padding: var(--space-xs) var(--space-md);
-  background: var(--accent);
-  color: var(--primary-hover);
+  background: var(--primary);
+  color: var(--page);
   font-weight: 800;
   cursor: pointer;
 }
@@ -204,7 +310,8 @@ input[type="file"]::file-selector-button {
   border: 0;
   border-radius: 6px;
   padding: var(--space-sm) var(--space-lg);
-  font-weight: 800;
+  font-weight: 760;
+  letter-spacing: 0;
   cursor: pointer;
   transition:
     background-color 180ms ease,
@@ -213,7 +320,7 @@ input[type="file"]::file-selector-button {
 }
 
 .button:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .button:disabled {
@@ -224,7 +331,7 @@ input[type="file"]::file-selector-button {
 .button-primary {
   margin-top: auto;
   background: var(--primary);
-  color: var(--page);
+  color: var(--field);
 }
 
 .button-primary:hover:not(:disabled) {
@@ -233,12 +340,12 @@ input[type="file"]::file-selector-button {
 
 .button-secondary {
   border: 1px solid var(--border);
-  background: color-mix(in srgb, #eeeeee 70%, white);
+  background: var(--field);
   color: var(--primary-hover);
 }
 
 .button-secondary:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--accent-soft);
 }
 
 .output-toolbar {
@@ -246,13 +353,47 @@ input[type="file"]::file-selector-button {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  padding-bottom: var(--space-sm);
+}
+
+.output-heading {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.result-meta {
+  min-height: 1.2em;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 800;
 }
 
 .output-actions {
   display: flex;
+  flex: 0 0 auto;
   flex-wrap: wrap;
   gap: var(--space-xs);
   justify-content: end;
+}
+
+.output-actions .button {
+  padding-inline: var(--space-md);
+}
+
+.result-action {
+  display: none;
+}
+
+body[data-has-output] .result-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .status-message {
@@ -272,21 +413,22 @@ input[type="file"]::file-selector-button {
 
 .markdown-output {
   flex: 1;
-  min-height: 420px;
+  min-height: 0;
   margin: 0;
   overflow: auto;
   white-space: pre-wrap;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--space-lg);
-  background: color-mix(in srgb, #eeeeee 54%, white);
+  background: var(--field);
   color: var(--ink);
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 0.94rem;
+  line-height: 1.62;
 }
 
 .markdown-output:empty::before {
-  content: "Markdown output will appear here.";
+  content: "Choose a source to generate Markdown locally.";
   color: var(--muted);
 }
 
@@ -305,31 +447,43 @@ body[data-loading] .button-primary {
     flex-direction: column;
   }
 
+  .system-status {
+    justify-content: start;
+  }
+
   h1 {
     max-width: 14ch;
-    font-size: 2.35rem;
+    font-size: 2.45rem;
   }
 
   .workspace {
     grid-template-columns: 1fr;
-    grid-template-areas:
-      "html"
-      "file"
-      "output";
+    gap: var(--space-md);
+  }
+
+  .source-view {
+    min-height: 346px;
   }
 
   .output-panel {
+    max-height: none;
     min-height: 520px;
+    position: static;
   }
 
   .output-toolbar {
     align-items: start;
     flex-direction: column;
+    position: static;
   }
 
   .output-actions,
   .output-actions .button {
     width: 100%;
+  }
+
+  .markdown-output {
+    max-height: 58vh;
   }
 }
 

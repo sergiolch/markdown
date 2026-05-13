@@ -10,58 +10,106 @@
     <main class="app-shell">
       <header class="app-header">
         <div>
-          <p class="eyebrow">Local converter</p>
+          <p class="eyebrow">Local Markdown workbench</p>
           <h1>Anything to Markdown</h1>
         </div>
-        <div class="status-chip" aria-label="Runs locally">127.0.0.1</div>
+        <div class="system-status" aria-label="Local system status">
+          <div class="status-chip" aria-label="Runs locally on 127.0.0.1">Local only</div>
+          <div id="backendStatus" class="status-chip status-chip-muted" role="status">
+            Checking backend
+          </div>
+        </div>
       </header>
 
       <div class="workspace">
-        <section class="input-panel" aria-labelledby="html-title">
+        <section class="source-panel" aria-labelledby="source-title">
           <div class="section-heading">
             <span class="section-number">01</span>
-            <h2 id="html-title">Pasted HTML</h2>
+            <h2 id="source-title">Source</h2>
           </div>
-          <label class="field-label" for="htmlInput">HTML text</label>
-          <textarea
-            id="htmlInput"
-            name="html"
-            spellcheck="false"
-            placeholder="<h1>Hello</h1>"
-          ></textarea>
-          <button id="convertHtmlButton" class="button button-primary" type="button">
-            Convert HTML
-          </button>
-        </section>
 
-        <section class="input-panel" aria-labelledby="file-title">
-          <div class="section-heading">
-            <span class="section-number">02</span>
-            <h2 id="file-title">Uploaded File</h2>
+          <div class="source-tabs" role="tablist" aria-label="Conversion source">
+            <button
+              id="htmlModeButton"
+              class="mode-button is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="htmlSource"
+            >
+              Paste HTML
+            </button>
+            <button
+              id="fileModeButton"
+              class="mode-button"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="fileSource"
+            >
+              Upload file
+            </button>
           </div>
-          <label class="field-label" for="fileInput">PDF, Word, PowerPoint, Excel, or HTML</label>
-          <input
-            id="fileInput"
-            name="file"
-            type="file"
-            accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.html,.htm"
-          />
-          <button id="convertFileButton" class="button button-primary" type="button">
-            Convert File
-          </button>
+
+          <div id="htmlSource" class="source-view" role="tabpanel" aria-labelledby="htmlModeButton">
+            <label class="field-label" for="htmlInput">HTML text</label>
+            <textarea
+              id="htmlInput"
+              name="html"
+              spellcheck="false"
+              placeholder="<h1>Hello</h1>"
+            ></textarea>
+            <button id="convertHtmlButton" class="button button-primary" type="button">
+              Convert HTML
+            </button>
+          </div>
+
+          <div
+            id="fileSource"
+            class="source-view"
+            role="tabpanel"
+            aria-labelledby="fileModeButton"
+            hidden
+          >
+            <label class="field-label" for="fileInput">PDF, Word, PowerPoint, Excel, or HTML</label>
+            <div id="fileDropZone" class="file-drop-zone">
+              <input
+                id="fileInput"
+                name="file"
+                type="file"
+                accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.html,.htm"
+              />
+            </div>
+            <div class="format-strip" aria-label="Supported file formats">
+              <span>PDF</span>
+              <span>DOCX</span>
+              <span>PPTX</span>
+              <span>XLSX</span>
+              <span>HTML</span>
+            </div>
+            <button id="convertFileButton" class="button button-primary" type="button">
+              Convert File
+            </button>
+          </div>
         </section>
 
         <section class="output-panel" aria-labelledby="output-title">
           <div class="output-toolbar">
-            <div class="section-heading">
-              <span class="section-number">03</span>
-              <h2 id="output-title">Markdown Result</h2>
+            <div class="output-heading">
+              <div class="section-heading">
+                <span class="section-number">02</span>
+                <h2 id="output-title">Markdown Result</h2>
+              </div>
+              <p id="resultMeta" class="result-meta"></p>
             </div>
             <div class="output-actions">
-              <button id="copyButton" class="button button-secondary" type="button" disabled>
+              <button id="newButton" class="button button-secondary result-action" type="button" disabled>
+                New conversion
+              </button>
+              <button id="copyButton" class="button button-secondary result-action" type="button" disabled>
                 Copy
               </button>
-              <button id="downloadButton" class="button button-secondary" type="button" disabled>
+              <button id="downloadButton" class="button button-secondary result-action" type="button" disabled>
                 Download .md
               </button>
             </div>

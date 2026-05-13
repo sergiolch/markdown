@@ -2,3 +2,13 @@ backend/.venv/
 __pycache__/
 *.py[cod]
 .DS_Store
+
+
+# Local browser/test artifacts
+.playwright-cli/
+
+# Runtime upload/conversion scratch files
+uploads/
+backend/uploads/
+tmp/
+backend/tmp/

@@ -5,11 +5,13 @@ import tempfile
 from pathlib import Path, PurePath
 from typing import Final
 
+import nh3
 from fastapi import FastAPI, File, HTTPException, UploadFile, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from markitdown import MarkItDown
+from markdown_it import MarkdownIt
 from pydantic import BaseModel, Field
 
 
@@ -33,6 +35,78 @@ LOCALHOST_ORIGINS: Final[list[str]] = [
     "http://127.0.0.1:8000",
     "http://localhost:8000",
 ]
+MARKDOWN_TAGS: Final[set[str]] = {
+    "a",
+    "abbr",
+    "b",
+    "blockquote",
+    "br",
+    "caption",
+    "code",
+    "del",
+    "em",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "hr",
+    "i",
+    "img",
+    "kbd",
+    "li",
+    "ol",
+    "p",
+    "pre",
+    "s",
+    "span",
+    "strong",
+    "sub",
+    "sup",
+    "table",
+    "tbody",
+    "td",
+    "tfoot",
+    "th",
+    "thead",
+    "tr",
+    "u",
+    "ul",
+}
+MARKDOWN_CLEAN_CONTENT_TAGS: Final[set[str]] = {
+    "base",
+    "button",
+    "canvas",
+    "embed",
+    "form",
+    "frame",
+    "frameset",
+    "iframe",
+    "input",
+    "link",
+    "math",
+    "meta",
+    "object",
+    "option",
+    "script",
+    "select",
+    "source",
+    "style",
+    "svg",
+    "textarea",
+    "track",
+    "video",
+}
+MARKDOWN_ATTRIBUTES: Final[dict[str, set[str]]] = {
+    "a": {"href", "title"},
+    "abbr": {"title"},
+    "img": {"alt", "height", "src", "title", "width"},
+    "ol": {"start"},
+    "td": {"colspan", "rowspan"},
+    "th": {"colspan", "rowspan"},
+}
+MARKDOWN_URL_SCHEMES: Final[set[str]] = {"http", "https", "mailto"}
 
 app = FastAPI(title="Anything to Markdown", version="1.0.0")
 app.add_middleware(
@@ -44,10 +118,17 @@ app.add_middleware(
 )
 
 converter = MarkItDown()
+markdown_renderer = MarkdownIt("commonmark", {"html": True})
+markdown_renderer.enable("table")
+markdown_renderer.enable("strikethrough")
 
 
 class HtmlPayload(BaseModel):
     html: str = Field(..., min_length=1)
+
+
+class MarkdownPayload(BaseModel):
+    markdown: str = Field(..., min_length=1)
 
 
 @app.exception_handler(HTTPException)
@@ -98,6 +179,19 @@ async def convert_html(payload: HtmlPayload) -> dict[str, str]:
         delete_file(temp_path)
 
 
+@app.post("/convert/markdown")
+async def convert_markdown(payload: MarkdownPayload) -> dict[str, str]:
+    markdown_bytes = payload.markdown.encode("utf-8")
+    if len(markdown_bytes) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Markdown input is too large. Maximum size is 50MB.",
+        )
+
+    html = render_markdown(payload.markdown)
+    return {"html": html, "filename": "converted.html"}
+
+
 @app.post("/convert/file")
 async def convert_file(file: UploadFile = File(...)) -> dict[str, str]:
     original_name = clean_upload_name(file.filename)
@@ -129,6 +223,24 @@ async def convert_file(file: UploadFile = File(...)) -> dict[str, str]:
         markdown = convert_local_file(temp_path)
 
     return {"markdown": markdown, "filename": markdown_filename(original_name)}
+
+
+def render_markdown(markdown: str) -> str:
+    try:
+        rendered_html = markdown_renderer.render(markdown)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Markdown rendering failed.",
+        ) from exc
+
+    return nh3.clean(
+        rendered_html,
+        tags=MARKDOWN_TAGS,
+        clean_content_tags=MARKDOWN_CLEAN_CONTENT_TAGS,
+        attributes=MARKDOWN_ATTRIBUTES,
+        url_schemes=MARKDOWN_URL_SCHEMES,
+    )
 
 
 def convert_local_file(path: Path) -> str:

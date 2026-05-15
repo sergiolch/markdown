@@ -177,7 +177,7 @@ h2 {
 
 .source-tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-xs);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -189,10 +189,12 @@ h2 {
   min-height: 42px;
   border: 0;
   border-radius: 5px;
+  padding: 0 var(--space-xs);
   background: transparent;
   color: var(--muted);
   font-weight: 800;
   letter-spacing: 0;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition:
     background-color 180ms ease,
@@ -249,7 +251,8 @@ textarea {
 textarea:focus,
 input[type="file"]:focus-visible,
 button:focus-visible,
-.markdown-output:focus {
+.markdown-output:focus,
+.html-preview:focus {
   outline: 3px solid color-mix(in srgb, var(--accent) 86%, transparent);
   outline-offset: 2px;
 }
@@ -411,17 +414,21 @@ body[data-has-output] .result-action {
   color: var(--danger);
 }
 
-.markdown-output {
+.markdown-output,
+.html-preview {
   flex: 1;
   min-height: 0;
   margin: 0;
   overflow: auto;
-  white-space: pre-wrap;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--space-lg);
   background: var(--field);
   color: var(--ink);
+}
+
+.markdown-output {
+  white-space: pre-wrap;
   font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 0.94rem;
   line-height: 1.62;
@@ -430,6 +437,132 @@ body[data-has-output] .result-action {
 .markdown-output:empty::before {
   content: "Choose a source to generate Markdown locally.";
   color: var(--muted);
+}
+
+.html-preview {
+  font-size: 1rem;
+  line-height: 1.66;
+}
+
+.html-preview[hidden],
+.markdown-output[hidden] {
+  display: none;
+}
+
+.html-preview:empty::before {
+  content: "Write Markdown to render a preview.";
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.html-preview > :first-child {
+  margin-top: 0;
+}
+
+.html-preview > :last-child {
+  margin-bottom: 0;
+}
+
+.html-preview h1,
+.html-preview h2,
+.html-preview h3,
+.html-preview h4,
+.html-preview h5,
+.html-preview h6 {
+  margin: var(--space-lg) 0 var(--space-sm);
+  color: var(--ink);
+  font-family: "DIN Alternate", "Aptos Display", Aptos, sans-serif;
+  line-height: 1.08;
+}
+
+.html-preview h1 {
+  max-width: none;
+  font-size: 2rem;
+}
+
+.html-preview h2 {
+  font-size: 1.45rem;
+}
+
+.html-preview h3 {
+  font-size: 1.2rem;
+}
+
+.html-preview p,
+.html-preview blockquote,
+.html-preview ul,
+.html-preview ol,
+.html-preview pre,
+.html-preview table {
+  margin: 0 0 var(--space-md);
+}
+
+.html-preview a {
+  color: var(--primary-hover);
+  font-weight: 750;
+  text-decoration-color: color-mix(in oklch, var(--primary) 42%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+.html-preview blockquote {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-md);
+  background: var(--accent-quiet);
+  color: var(--primary-hover);
+}
+
+.html-preview code,
+.html-preview pre {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+.html-preview code {
+  border-radius: 5px;
+  padding: 0.12em 0.34em;
+  background: var(--surface-strong);
+  color: var(--primary-hover);
+  font-size: 0.92em;
+}
+
+.html-preview pre {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-md);
+  background: color-mix(in oklch, var(--surface-strong) 72%, var(--field));
+}
+
+.html-preview pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.html-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.html-preview th,
+.html-preview td {
+  border: 1px solid var(--border);
+  padding: var(--space-xs) var(--space-sm);
+  text-align: left;
+  vertical-align: top;
+}
+
+.html-preview th {
+  background: var(--accent-quiet);
+  color: var(--primary-hover);
+  font-weight: 850;
+}
+
+.html-preview img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
 }
 
 body[data-loading] .button-primary {
@@ -483,6 +616,10 @@ body[data-loading] .button-primary {
   }
 
   .markdown-output {
+    max-height: 58vh;
+  }
+
+  .html-preview {
     max-height: 58vh;
   }
 }

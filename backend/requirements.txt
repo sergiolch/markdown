@@ -2,3 +2,5 @@ fastapi
 uvicorn[standard]
 python-multipart
 markitdown[all]
+markdown-it-py
+nh3

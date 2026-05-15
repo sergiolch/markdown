@@ -49,6 +49,16 @@
             >
               Upload file
             </button>
+            <button
+              id="markdownModeButton"
+              class="mode-button"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="markdownSource"
+            >
+              Write Markdown
+            </button>
           </div>
 
           <div id="htmlSource" class="source-view" role="tabpanel" aria-labelledby="htmlModeButton">
@@ -91,6 +101,22 @@
               Convert File
             </button>
           </div>
+
+          <div
+            id="markdownSource"
+            class="source-view"
+            role="tabpanel"
+            aria-labelledby="markdownModeButton"
+            hidden
+          >
+            <label class="field-label" for="markdownInput">Markdown text</label>
+            <textarea
+              id="markdownInput"
+              name="markdown"
+              spellcheck="false"
+              placeholder="# Hello&#10;&#10;Write **Markdown** here."
+            ></textarea>
+          </div>
         </section>
 
         <section class="output-panel" aria-labelledby="output-title">
@@ -116,6 +142,13 @@
           </div>
           <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
           <pre id="markdownOutput" class="markdown-output" tabindex="0"></pre>
+          <div
+            id="htmlPreview"
+            class="html-preview"
+            tabindex="0"
+            aria-label="Rendered HTML preview"
+            hidden
+          ></div>
         </section>
       </div>
     </main>

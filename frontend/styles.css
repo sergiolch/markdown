@@ -134,6 +134,7 @@ h2 {
 
 .source-panel,
 .output-panel {
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -189,12 +190,14 @@ h2 {
   min-height: 42px;
   border: 0;
   border-radius: 5px;
-  padding: 0 var(--space-xs);
+  padding: 0 var(--space-2xs);
   background: transparent;
   color: var(--muted);
+  font-size: 0.92rem;
   font-weight: 800;
+  line-height: 1.15;
   letter-spacing: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   cursor: pointer;
   transition:
     background-color 180ms ease,
@@ -689,7 +692,11 @@ body[data-has-output] .result-action {
 }
 
 .html-preview table {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   border-collapse: collapse;
   font-size: 0.95rem;
 }
@@ -697,15 +704,19 @@ body[data-has-output] .result-action {
 .html-preview th,
 .html-preview td {
   border: 1px solid var(--border);
+  min-width: 8rem;
+  max-width: 48rem;
   padding: var(--space-xs) var(--space-sm);
   text-align: left;
   vertical-align: top;
+  overflow-wrap: break-word;
 }
 
 .html-preview th {
   background: var(--accent-quiet);
   color: var(--primary-hover);
   font-weight: 850;
+  white-space: nowrap;
 }
 
 .html-preview img {
@@ -716,6 +727,67 @@ body[data-has-output] .result-action {
 
 body[data-loading] .button-primary {
   background: var(--primary-hover);
+}
+
+@media (min-width: 861px) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    display: grid;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding: var(--space-md);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+
+  .app-header {
+    padding-bottom: 0;
+  }
+
+  h1 {
+    max-width: none;
+    font-size: 2.55rem;
+  }
+
+  .workspace {
+    min-height: 0;
+    grid-template-columns: clamp(344px, 27vw, 460px) minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: stretch;
+  }
+
+  .source-panel,
+  .output-panel {
+    min-height: 0;
+  }
+
+  .source-panel {
+    overflow: auto;
+  }
+
+  .source-view {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .source-panel textarea {
+    min-height: 180px;
+  }
+
+  .output-panel {
+    position: static;
+    top: auto;
+    max-height: none;
+    min-height: 0;
+    overflow: hidden;
+  }
 }
 
 @media (max-width: 860px) {

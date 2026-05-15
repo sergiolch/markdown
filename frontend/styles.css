@@ -526,10 +526,12 @@ body[data-has-output] .result-action {
 }
 
 .html-preview pre {
+  position: relative;
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--space-md);
+  padding-right: calc(var(--space-md) + 44px);
   background: color-mix(in oklch, var(--surface-strong) 72%, var(--field));
 }
 
@@ -537,6 +539,67 @@ body[data-has-output] .result-action {
   padding: 0;
   background: transparent;
   color: inherit;
+}
+
+.code-copy-button {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0;
+  background: color-mix(in oklch, var(--field) 88%, transparent);
+  color: var(--primary-hover);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.html-preview pre:hover .code-copy-button,
+.html-preview pre:focus-within .code-copy-button {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.code-copy-button:hover,
+.code-copy-button:focus-visible {
+  background: var(--accent-soft);
+  color: var(--primary-hover);
+}
+
+.code-copy-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.code-copy-button .check-icon {
+  display: none;
+}
+
+.code-copy-button.is-copied {
+  border-color: color-mix(in oklch, var(--primary) 52%, var(--border));
+  background: var(--ok-surface);
+}
+
+.code-copy-button.is-copied .copy-icon {
+  display: none;
+}
+
+.code-copy-button.is-copied .check-icon {
+  display: block;
 }
 
 .html-preview table {

@@ -237,6 +237,7 @@ async function renderMarkdownPreview() {
     currentHtml = data.html || "";
     currentHtmlFilename = data.filename || "converted.html";
     htmlPreview.innerHTML = currentHtml;
+    enhancePreviewCodeBlocks();
 
     if (activeSource === "markdown") {
       statusMessage.textContent = "Preview updated.";
@@ -270,6 +271,58 @@ function cancelPendingMarkdownRender() {
   }
 
   markdownRequestSerial += 1;
+}
+
+function enhancePreviewCodeBlocks() {
+  htmlPreview.querySelectorAll("pre").forEach((pre) => {
+    const codeText = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+
+    if (!codeText) {
+      return;
+    }
+
+    pre.classList.add("code-block");
+    pre.append(createCodeCopyButton(codeText));
+  });
+}
+
+function createCodeCopyButton(codeText) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "code-copy-button";
+  button.setAttribute("aria-label", "Copy code block");
+  button.title = "Copy code";
+  button.innerHTML = `
+    <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="9" y="9" width="10" height="10" rx="2"></rect>
+      <path d="M5 15V7a2 2 0 0 1 2-2h8"></path>
+    </svg>
+    <svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m6 12 4 4 8-8"></path>
+    </svg>
+  `;
+
+  button.addEventListener("click", async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    try {
+      await navigator.clipboard.writeText(codeText);
+      button.classList.add("is-copied");
+      button.setAttribute("aria-label", "Code copied");
+      button.title = "Copied";
+
+      window.setTimeout(() => {
+        button.classList.remove("is-copied");
+        button.setAttribute("aria-label", "Copy code block");
+        button.title = "Copy code";
+      }, 1400);
+    } catch {
+      showError("Clipboard access was blocked by the browser.");
+    }
+  });
+
+  return button;
 }
 
 async function parseResponse(response, fallbackMessage) {

@@ -4,3 +4,4 @@ python-multipart
 markitdown[all]
 markdown-it-py
 nh3
+Pygments

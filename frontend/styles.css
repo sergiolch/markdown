@@ -541,6 +541,92 @@ body[data-has-output] .result-action {
   color: inherit;
 }
 
+.html-preview pre .hll {
+  background: var(--accent-quiet);
+}
+
+.html-preview pre .c,
+.html-preview pre .ch,
+.html-preview pre .cm,
+.html-preview pre .cp,
+.html-preview pre .cpf,
+.html-preview pre .c1,
+.html-preview pre .cs {
+  color: oklch(52% 0.035 170);
+  font-style: italic;
+}
+
+.html-preview pre .k,
+.html-preview pre .kc,
+.html-preview pre .kd,
+.html-preview pre .kn,
+.html-preview pre .kp,
+.html-preview pre .kr,
+.html-preview pre .kt {
+  color: oklch(42% 0.115 276);
+  font-weight: 800;
+}
+
+.html-preview pre .s,
+.html-preview pre .sa,
+.html-preview pre .sb,
+.html-preview pre .sc,
+.html-preview pre .dl,
+.html-preview pre .sd,
+.html-preview pre .s2,
+.html-preview pre .se,
+.html-preview pre .sh,
+.html-preview pre .si,
+.html-preview pre .sx,
+.html-preview pre .sr,
+.html-preview pre .s1,
+.html-preview pre .ss {
+  color: oklch(43% 0.107 145);
+}
+
+.html-preview pre .m,
+.html-preview pre .mb,
+.html-preview pre .mf,
+.html-preview pre .mh,
+.html-preview pre .mi,
+.html-preview pre .mo,
+.html-preview pre .il {
+  color: oklch(47% 0.126 45);
+}
+
+.html-preview pre .na,
+.html-preview pre .nb,
+.html-preview pre .nc,
+.html-preview pre .nd,
+.html-preview pre .ne,
+.html-preview pre .nf,
+.html-preview pre .fm,
+.html-preview pre .nt,
+.html-preview pre .nv,
+.html-preview pre .vc,
+.html-preview pre .vg,
+.html-preview pre .vi,
+.html-preview pre .vm {
+  color: oklch(42% 0.089 205);
+}
+
+.html-preview pre .o,
+.html-preview pre .ow {
+  color: oklch(36% 0.081 18);
+  font-weight: 760;
+}
+
+.html-preview pre .gd,
+.html-preview pre .gr,
+.html-preview pre .gt,
+.html-preview pre .err {
+  color: var(--danger);
+}
+
+.html-preview pre .gi {
+  color: var(--primary-hover);
+}
+
 .code-copy-button {
   position: absolute;
   top: var(--space-xs);

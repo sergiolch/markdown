@@ -13,6 +13,10 @@ from fastapi.responses import JSONResponse
 from markitdown import MarkItDown
 from markdown_it import MarkdownIt
 from pydantic import BaseModel, Field
+from pygments import highlight
+from pygments.formatters import HtmlFormatter
+from pygments.lexers import get_lexer_by_name
+from pygments.util import ClassNotFound
 
 
 MAX_UPLOAD_BYTES: Final[int] = 50 * 1024 * 1024
@@ -101,8 +105,10 @@ MARKDOWN_CLEAN_CONTENT_TAGS: Final[set[str]] = {
 MARKDOWN_ATTRIBUTES: Final[dict[str, set[str]]] = {
     "a": {"href", "title"},
     "abbr": {"title"},
+    "code": {"class"},
     "img": {"alt", "height", "src", "title", "width"},
     "ol": {"start"},
+    "span": {"class"},
     "td": {"colspan", "rowspan"},
     "th": {"colspan", "rowspan"},
 }
@@ -118,7 +124,11 @@ app.add_middleware(
 )
 
 converter = MarkItDown()
-markdown_renderer = MarkdownIt("commonmark", {"html": True})
+code_formatter = HtmlFormatter(nowrap=True)
+markdown_renderer = MarkdownIt(
+    "commonmark",
+    {"html": True, "highlight": lambda code, lang, _: highlight_code(code, lang)},
+)
 markdown_renderer.enable("table")
 markdown_renderer.enable("strikethrough")
 
@@ -241,6 +251,18 @@ def render_markdown(markdown: str) -> str:
         attributes=MARKDOWN_ATTRIBUTES,
         url_schemes=MARKDOWN_URL_SCHEMES,
     )
+
+
+def highlight_code(code: str, language: str) -> str | None:
+    if not language:
+        return None
+
+    try:
+        lexer = get_lexer_by_name(language, stripall=False)
+    except ClassNotFound:
+        return None
+
+    return highlight(code, lexer, code_formatter)
 
 
 def convert_local_file(path: Path) -> str:

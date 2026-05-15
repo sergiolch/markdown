@@ -43,6 +43,20 @@ Then open:
 http://127.0.0.1:5500
 ```
 
+## Tests
+
+From the project root:
+
+```bash
+backend/.venv/bin/python -m unittest discover -s backend/tests
+```
+
+Or from `backend/`:
+
+```bash
+.venv/bin/python -m unittest discover tests
+```
+
 ## API
 
 ### `GET /health`

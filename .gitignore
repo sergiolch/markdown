@@ -13,3 +13,4 @@ backend/uploads/
 tmp/
 backend/tmp/
 output/
+.run/

@@ -27,10 +27,56 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+## Run as Background Services
+
+From the project root:
+
+```bash
+./scripts/services.sh start
+```
+
+The script checks both services before starting anything. If the backend or
+frontend is already running and responding, it leaves that service alone. If
+one service is missing, it starts only the missing service in the background.
+
+Useful commands:
+
+```bash
+./scripts/services.sh status
+./scripts/services.sh logs
+./scripts/services.sh restart
+./scripts/services.sh stop
+```
+
+The frontend is available at:
+
+```text
+http://127.0.0.1:5500
+```
+
+The backend is available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+Background process IDs and logs are written to `.run/`, which is ignored by
+Git.
+
+## Manual Development Commands
+
+If you want to run the services in foreground terminals while developing, start
+the backend from the project root with:
+
+```bash
+cd backend
+source .venv/bin/activate
 uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-In a second terminal:
+In a second terminal, start the frontend:
 
 ```bash
 cd frontend

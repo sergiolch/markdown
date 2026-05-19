@@ -143,11 +143,13 @@ class MarkdownPayload(BaseModel):
 
 @app.exception_handler(HTTPException)
 async def handle_http_exception(_, exc: HTTPException) -> JSONResponse:
+    """Return API errors in the frontend's expected `{error: ...}` shape."""
     return JSONResponse(status_code=exc.status_code, content={"error": str(exc.detail)})
 
 
 @app.exception_handler(RequestValidationError)
 async def handle_validation_exception(_, __: RequestValidationError) -> JSONResponse:
+    """Hide Pydantic's verbose validation details behind a stable client error."""
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content={"error": "Invalid request payload."},
@@ -156,6 +158,7 @@ async def handle_validation_exception(_, __: RequestValidationError) -> JSONResp
 
 @app.exception_handler(Exception)
 async def handle_unexpected_exception(_, __: Exception) -> JSONResponse:
+    """Avoid leaking stack traces or local paths when an unexpected error occurs."""
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"error": "Internal server error."},
@@ -164,11 +167,13 @@ async def handle_unexpected_exception(_, __: Exception) -> JSONResponse:
 
 @app.get("/health")
 async def health() -> dict[str, str]:
+    """Report whether the backend process is accepting requests."""
     return {"status": "ok"}
 
 
 @app.post("/convert/html")
 async def convert_html(payload: HtmlPayload) -> dict[str, str]:
+    """Convert pasted HTML into Markdown through the same file pipeline as uploads."""
     html_bytes = payload.html.encode("utf-8")
     if len(html_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(
@@ -178,6 +183,8 @@ async def convert_html(payload: HtmlPayload) -> dict[str, str]:
 
     temp_path: Path | None = None
     try:
+        # MarkItDown works with file paths, so pasted HTML is written to a short-lived
+        # temp file and always deleted in the finally block below.
         fd, temp_name = tempfile.mkstemp(suffix=".html")
         temp_path = Path(temp_name)
         with os.fdopen(fd, "wb") as temp_file:
@@ -191,6 +198,7 @@ async def convert_html(payload: HtmlPayload) -> dict[str, str]:
 
 @app.post("/convert/markdown")
 async def convert_markdown(payload: MarkdownPayload) -> dict[str, str]:
+    """Render pasted Markdown into sanitized HTML for the browser preview."""
     markdown_bytes = payload.markdown.encode("utf-8")
     if len(markdown_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(
@@ -204,6 +212,7 @@ async def convert_markdown(payload: MarkdownPayload) -> dict[str, str]:
 
 @app.post("/convert/file")
 async def convert_file(file: UploadFile = File(...)) -> dict[str, str]:
+    """Convert an uploaded supported document into Markdown."""
     original_name = clean_upload_name(file.filename)
     extension = get_allowed_extension(original_name)
 
@@ -213,6 +222,8 @@ async def convert_file(file: UploadFile = File(...)) -> dict[str, str]:
 
         try:
             with temp_path.open("wb") as output_file:
+                # Stream uploads to disk so large files do not sit fully in memory while
+                # still enforcing the hard 50MB limit as bytes arrive.
                 while chunk := await file.read(CHUNK_SIZE):
                     written += len(chunk)
                     if written > MAX_UPLOAD_BYTES:
@@ -236,6 +247,7 @@ async def convert_file(file: UploadFile = File(...)) -> dict[str, str]:
 
 
 def render_markdown(markdown: str) -> str:
+    """Render Markdown to HTML and strip unsafe tags, attributes, and URL schemes."""
     try:
         rendered_html = markdown_renderer.render(markdown)
     except Exception as exc:
@@ -244,6 +256,8 @@ def render_markdown(markdown: str) -> str:
             detail="Markdown rendering failed.",
         ) from exc
 
+    # Keep the rendered HTML useful for previews while removing active content such
+    # as scripts, event handlers, forms, embedded media, and javascript: URLs.
     return nh3.clean(
         rendered_html,
         tags=MARKDOWN_TAGS,
@@ -254,18 +268,22 @@ def render_markdown(markdown: str) -> str:
 
 
 def highlight_code(code: str, language: str) -> str | None:
+    """Return highlighted code HTML when Pygments supports the fence language."""
     if not language:
         return None
 
     try:
         lexer = get_lexer_by_name(language, stripall=False)
     except ClassNotFound:
+        # Returning None lets markdown-it keep the original fenced code block instead
+        # of failing the whole Markdown preview on an unknown language name.
         return None
 
     return highlight(code, lexer, code_formatter)
 
 
 def convert_local_file(path: Path) -> str:
+    """Run MarkItDown against a local temp file and return its Markdown text."""
     try:
         result = converter.convert(str(path))
         markdown = result.text_content
@@ -285,6 +303,9 @@ def convert_local_file(path: Path) -> str:
 
 
 def clean_upload_name(filename: str | None) -> str:
+    """Keep only the basename from an uploaded filename and reject missing names."""
+    # Browsers should send basenames, but PurePath also protects against clients
+    # submitting path-like names such as "../../notes.docx".
     name = PurePath(filename or "").name
     if not name:
         raise HTTPException(
@@ -295,6 +316,7 @@ def clean_upload_name(filename: str | None) -> str:
 
 
 def get_allowed_extension(filename: str) -> str:
+    """Return the lowercase file extension after validating it is supported."""
     extension = Path(filename).suffix.lower()
     if extension not in ALLOWED_EXTENSIONS:
         raise HTTPException(
@@ -305,8 +327,11 @@ def get_allowed_extension(filename: str) -> str:
 
 
 def markdown_filename(original_name: str) -> str:
+    """Build a safe `.md` download filename from the original upload name."""
     stem = Path(original_name).stem.strip()
     safe_stem = "".join(
+        # Preserve familiar filename characters and replace everything else so the
+        # browser download name stays readable without carrying odd control chars.
         character if character.isalnum() or character in {" ", "-", "_", "."} else "-"
         for character in stem
     ).strip(" .")
@@ -314,6 +339,7 @@ def markdown_filename(original_name: str) -> str:
 
 
 def delete_file(path: Path | None) -> None:
+    """Best-effort removal for temp files that may already be gone."""
     if path is None:
         return
 

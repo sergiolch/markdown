@@ -1,11 +1,72 @@
+# macOS and local filesystem metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Editor and IDE metadata
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
 backend/.venv/
+
+# Python bytecode and caches
 __pycache__/
 *.py[cod]
-.DS_Store
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyre/
+.tox/
+.nox/
 
+# Python packaging and coverage output
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+.coverage
+.coverage.*
+htmlcov/
 
-# Local browser/test artifacts
+# Frontend dependency and build output
+node_modules/
+.parcel-cache/
+.vite/
+.next/
+.nuxt/
+frontend/dist/
+frontend/build/
+
+# Logs and local process state
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.run/
+
+# Local browser and test artifacts
 .playwright-cli/
+playwright-report/
+test-results/
+coverage/
 
 # Runtime upload/conversion scratch files
 uploads/
@@ -13,4 +74,9 @@ backend/uploads/
 tmp/
 backend/tmp/
 output/
-.run/
+
+# Local archives and generated bundles
+*.zip
+*.tar
+*.tar.gz
+*.tgz

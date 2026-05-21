@@ -275,14 +275,22 @@ function cancelPendingMarkdownRender() {
 
 function enhancePreviewCodeBlocks() {
   htmlPreview.querySelectorAll("pre").forEach((pre) => {
+    if (pre.closest(".code-block-wrapper")) {
+      return;
+    }
+
     const codeText = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
 
     if (!codeText) {
       return;
     }
 
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-block-wrapper";
+
     pre.classList.add("code-block");
-    pre.append(createCodeCopyButton(codeText));
+    pre.before(wrapper);
+    wrapper.append(createCodeCopyButton(codeText), pre);
   });
 }
 
